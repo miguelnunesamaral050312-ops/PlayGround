@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Bioma — Mundo Selvagem Brasileiro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --lime:#b7ed2b; --ink:#16200f; --paper:#f5efdc; --wood:#71451f; }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#8dcce6; font-family:"Nunito",sans-serif; }
+    canvas { display:block; }
+    #game { position:fixed; inset:0; }
+    #hud { position:absolute; inset:0; pointer-events:none; z-index:4; }
+    .topbar { position:absolute; left:18px; right:18px; top:14px; display:flex; align-items:flex-start; justify-content:space-between; }
+    .brand { display:flex; align-items:center; gap:10px; filter:drop-shadow(0 3px 0 rgba(0,0,0,.22)); }
+    .brand-mark { width:44px; height:44px; background:linear-gradient(135deg,#f6d33a 0 50%,#3da35d 50%); border:3px solid #fff; border-radius:50%; box-shadow:0 4px 12px #0005; display:grid; place-items:center; color:#1a4020; font-size:23px; }
+    .brand-name { color:white; font-family:"Black Ops One",sans-serif; font-size:18px; line-height:.9; letter-spacing:.5px; text-shadow:0 3px 0 #25351b; }
+    .brand-name small { display:block; color:#daf7a5; font-family:"Nunito"; font-size:9px; letter-spacing:2px; margin-top:5px; }
+    .stats { display:flex; gap:8px; }
+    .pill { height:38px; min-width:92px; padding:7px 12px; border:2px solid #fff8; border-radius:20px; background:#183215bb; backdrop-filter:blur(8px); color:white; display:flex; align-items:center; gap:8px; box-shadow:0 4px 12px #0003; }
+    .pill b { font-size:13px; }.pill span { color:#d7e5c9; font-size:9px; display:block; line-height:1; }
+    .bar { height:5px; width:56px; background:#0c1709; border-radius:8px; overflow:hidden; margin-top:3px; }.bar i { display:block; height:100%; width:82%; background:#e95842; }
+    #crosshair { position:absolute; left:50%; top:50%; width:18px; height:18px; transform:translate(-50%,-50%); opacity:.85; }
+    #crosshair:before,#crosshair:after { content:""; position:absolute; background:white; box-shadow:0 0 2px #000; }
+    #crosshair:before { width:18px; height:2px; left:0; top:8px; } #crosshair:after { height:18px; width:2px; top:0; left:8px; }
+    .location { position:absolute; left:18px; bottom:105px; color:white; text-shadow:0 2px 4px #0009; }
+    .location small { display:block; font-size:9px; letter-spacing:2px; color:#dceabd; }.location strong { font-family:"Black Ops One"; font-size:22px; }
+    .hotbar { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); display:flex; gap:5px; padding:6px; border-radius:10px; background:#1a241a88; border:1px solid #fff5; backdrop-filter:blur(5px); pointer-events:auto; }
+    .slot { width:64px; height:64px; border:2px solid #d7ddc3; border-radius:7px; background:linear-gradient(145deg,#fff3,#b3be9e88); position:relative; display:grid; place-items:center; color:white; cursor:pointer; transition:.15s; box-shadow:inset 0 -7px 12px #0002; }
+    .slot.selected { border-color:#dfff38; transform:translateY(-7px); background:linear-gradient(145deg,#efff9d,#7aa53c); box-shadow:0 7px 16px #0005,inset 0 -7px 12px #0001; }
+    .slot .icon { font-size:32px; filter:drop-shadow(0 3px 2px #0007); }.slot small { position:absolute; left:5px; bottom:3px; font-size:9px; text-shadow:0 1px 2px #000; }.slot em { position:absolute; top:-7px; right:-5px; background:#e6543f; min-width:17px; height:17px; border-radius:9px; font-size:9px; font-style:normal; display:grid; place-items:center; }
+    .controls { position:absolute; right:18px; bottom:20px; display:flex; gap:8px; pointer-events:auto; }
+    .round { width:44px; height:44px; border:2px solid #fff7; border-radius:50%; background:#1b2d1d99; color:white; display:grid; place-items:center; cursor:pointer; font-size:20px; }
+    #menu { position:absolute; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; background:linear-gradient(90deg,#132618cc 0 37%,transparent 75%); transition:.5s; }
+    #menu.hidden { opacity:0; pointer-events:none; }
+    .menu-card { position:absolute; left:7%; width:min(420px,86vw); color:white; }
+    .eyebrow { color:#d0ef71; letter-spacing:4px; font-size:11px; font-weight:900; }
+    h1 { font-family:"Black Ops One"; font-size:clamp(42px,7vw,78px); line-height:.82; margin:12px 0 18px; text-shadow:0 5px 0 #304b22,0 9px 25px #0008; }
+    h1 span { color:#ffe252; }.menu-card p { max-width:390px; color:#dde9d1; line-height:1.6; font-size:13px; }
+    .menu-actions { display:flex; gap:10px; margin-top:20px; }.btn { border:0; border-radius:8px; height:52px; padding:0 22px; font-family:"Nunito"; font-weight:900; cursor:pointer; pointer-events:auto; box-shadow:0 5px 0 #5f8318,0 12px 24px #0004; }
+    .btn.primary { background:#b4ed35; color:#1b2e10; }.btn.secondary { background:#fff4; color:white; border:1px solid #fff6; box-shadow:none; backdrop-filter:blur(6px); }
+    .toast { position:absolute; left:50%; top:20%; transform:translate(-50%,-20px); background:#172315dd; border:1px solid #dff99e; color:white; border-radius:8px; padding:10px 14px; opacity:0; transition:.25s; font-size:12px; }.toast.show { opacity:1; transform:translate(-50%,0); }
+    #nameModal { display:none; position:absolute; z-index:12; left:50%; top:50%; transform:translate(-50%,-50%); width:320px; background:#20291bdc; color:white; border:2px solid #dff99e; border-radius:12px; padding:16px; backdrop-filter:blur(10px); box-shadow:0 20px 60px #0008; }
+    #nameModal input { width:100%; height:42px; border:0; border-radius:6px; padding:0 10px; font-family:"Nunito"; font-weight:800; }.modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:10px; }.modal-actions button { height:34px; border:0; border-radius:6px; padding:0 12px; font-weight:900; cursor:pointer; }
+    #joystick { display:none; position:absolute; z-index:5; left:24px; bottom:95px; width:110px; height:110px; border:2px solid #ffffff55; border-radius:50%; background:#17221655; backdrop-filter:blur(4px); touch-action:none; }.stick { position:absolute; width:44px; height:44px; left:33px; top:33px; border-radius:50%; background:#ffffffaa; }
+    @media (max-width:700px) { .stats .pill:last-child { display:none; }.brand-name { font-size:14px }.slot { width:49px;height:49px }.slot .icon {font-size:24px}.hotbar { bottom:8px }.location {bottom:118px}.controls {bottom:78px}.topbar {left:10px;right:10px}.pill {min-width:84px}.menu-card {left:6%}.menu-card p {max-width:280px}.controls {display:none} #joystick {display:block} }
+  </style>
+</head>
+<body>
+  <div id="game"></div>
+  <div id="hud">
+    <div class="topbar"><div class="brand"><div class="brand-mark">◉</div><div class="brand-name">BIOMA<small>MUNDO SELVAGEM</small></div></div>
+      <div class="stats"><div class="pill">💚<div><span>SAÚDE</span><div class="bar"><i></i></div></div></div><div class="pill">🌿<div><span>REGIÃO</span><b id="region">Pantanal</b></div></div></div>
+    </div>
+    <div id="crosshair"></div>
+    <div class="location"><small>VOCÊ ESTÁ EM</small><strong id="locationName">CERRADO VIVO</strong></div>
+    <div class="hotbar" id="hotbar"></div>
+    <div class="controls"><button class="round" id="cameraBtn" title="Câmera">◉</button><button class="round" id="soundBtn" title="Som">♪</button></div>
+    <div id="joystick"><div class="stick"></div></div>
+    <div class="toast" id="toast"></div>
+  </div>
+  <div id="menu">
+    <div class="menu-card"><div class="eyebrow">AVENTURA 3D BRASILEIRA</div><h1>BIOMA<br><span>WILD</span></h1><p>Explore um Brasil gigantesco, repleto de animais reais, criaturas pré-históricas e paisagens naturais em mundo aberto.</p><div class="menu-actions"><button class="btn primary" id="playBtn">JOGAR AGORA</button><button class="btn secondary" id="creaturesBtn">500 CRIATURAS</button></div></div>
+  </div>
+  <div id="nameModal"><strong>Nomear criatura</strong><p style="font-size:12px;color:#cad9be">Dê um nome a esta criatura.</p><input id="nameInput" maxlength="24" placeholder="Ex: Amora"><div class="modal-actions"><button id="cancelName">Cancelar</button><button id="saveName" style="background:#b4ed35">Salvar</button></div></div>
+  <script type="module" src="/game.js"></script>
+</body>
+</html>
