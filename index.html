@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Primalis — Mundo Aberto</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="vignette"></div>
+  <div id="crosshair"><i></i></div>
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">P</span><div><strong>PRIMALIS</strong><small>WORLD 07</small></div></div>
+    <div class="location"><span class="pulse"></span><div><small>BIOMA ATUAL</small><strong id="biome">Vale Dourado</strong></div></div>
+    <div class="clock"><small>HORA LOCAL</small><strong id="clock">06:42</strong></div>
+  </header>
+
+  <aside class="quest">
+    <small>MISSÃO ATIVA</small>
+    <h2>O chamado da savana</h2>
+    <p>Observe criaturas raras no vale</p>
+    <div class="objective"><span id="objectiveCount">3</span><div><strong>Espécimes avistados</strong><em id="progressLabel">3 / 8</em></div></div>
+  </aside>
+
+  <aside class="compass">
+    <div class="ticks"><span>285</span><b>W</b><span>330</span><b>N</b><span>30</span><b>E</b><span>60</span></div>
+    <div class="needle"></div>
+  </aside>
+
+  <div class="bars">
+    <div class="health"><span>❤</span><div class="track"><i id="healthBar"></i></div><b id="healthText">100</b></div>
+    <div class="stamina"><span>⚡</span><div class="track"><i id="staminaBar"></i></div></div>
+  </div>
+
+  <div class="hotbar" id="hotbar">
+    <div class="slot active"><b>1</b><span class="icon leaf">♧</span><small>Guia</small></div>
+    <div class="slot"><b>2</b><span class="icon bone">⛏</span><small>Espécime</small></div>
+    <div class="slot"><b>3</b><span class="icon berry">●</span><small>Frutas</small></div>
+    <div class="slot"><b>4</b><span class="icon meat">◆</span><small>Ração</small></div>
+    <div class="slot"><b>5</b><span class="icon map">▣</span><small>Mapa</small></div>
+  </div>
+
+  <div id="speciesCard" class="species-card">
+    <button id="closeCard">×</button>
+    <small>CRIATURA IDENTIFICADA</small>
+    <h3 id="speciesName">Tiranossauro Rex</h3>
+    <div class="meta"><span id="speciesEra">CRETÁCEO</span><b id="speciesStatus">RARE</b></div>
+  </div>
+
+  <div id="controls" class="controls">
+    <div><b>WASD</b><span>Mover</span></div><div><b>SHIFT</b><span>Correr</span></div><div><b>ESPAÇO</b><span>Pular</span></div><div><b>MOUSE</b><span>Olhar</span></div>
+  </div>
+
+  <div id="start" class="start">
+    <div class="start-panel">
+      <small>FRONTEIRA INEXPLORADA</small>
+      <h1>PRIMALIS</h1>
+      <p>500 criaturas. Um mundo vivo.</p>
+      <button id="startBtn">EXPLORAR MUNDO <span>→</span></button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
